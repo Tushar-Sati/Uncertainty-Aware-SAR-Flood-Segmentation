@@ -1,0 +1,12 @@
+{
+  "baseline_entropy_auroc": 0.7964067703766802,
+  "tta_d4_entropy_auroc": 0.8002941787631039,
+  "tta_d4_epistemic_var_auroc": 0.7243065926601433,
+  "baseline_ece": 0.03003665368484113,
+  "tta_d4_ece": 0.030093169506272804,
+  "baseline_brier": 0.052677859244446464,
+  "tta_d4_brier": 0.05323316178880613,
+  "baseline_top10_entropy_error": 0.3226739733942911,
+  "tta_d4_top10_entropy_error": 0.3298106060352732,
+  "tta_d4_top10_variance_error": 0.30986200905137157
+}

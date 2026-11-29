@@ -1,0 +1,35 @@
+{
+  "experiment_id": "DEV_003_option_c_tier1_baseline",
+  "validation_event": "India",
+  "validation_chips": 68,
+  "total_valid_pixels": 14952415,
+  "normalization_means": [
+    -10.787819862365723,
+    -17.716411590576172
+  ],
+  "normalization_stds": [
+    4.1654372215271,
+    4.9098968505859375
+  ],
+  "fit_class_weights": [
+    0.5156718492507935,
+    1.4843281507492065
+  ],
+  "selected_threshold": 0.4999999999999999,
+  "metrics_at_selected_threshold": {
+    "threshold": 0.4999999999999999,
+    "iou": 0.562781589118676,
+    "f1": 0.7202306362414397,
+    "precision": 0.7601979769827731,
+    "recall": 0.6842559412460559,
+    "accuracy": 0.9342423280787753
+  },
+  "uncertainty_metrics": {
+    "error_auroc": 0.7933445287834107,
+    "ece": 0.030035964210454444,
+    "brier_score": 0.05267785924511335,
+    "top10_entropy_error": 0.3226739733942911,
+    "top20_entropy_error": 0.21954833413309213,
+    "overall_error_rate": 0.06575767192122477
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "ghana_baseline_reference": {
+    "method": "baseline_reference_0.50",
+    "iou": 0.534675,
+    "f1": 0.696793,
+    "precision": 0.774212,
+    "recall": 0.63345
+  },
+  "ghana_winning_policy": {
+    "policy": "baseline_reference_DEV_003",
+    "threshold": 0.5,
+    "metrics": {
+      "iou": 0.5031120470601514,
+      "f1": 0.6694272034399015,
+      "precision": 0.7798344436413192,
+      "recall": 0.5864052427870136,
+      "accuracy": 0.963586062183835,
+      "valid_pixels": 9188240
+    },
+    "delta_iou": -0.031562952939848565,
+    "delta_f1": -0.02736579656009852
+  }
+}

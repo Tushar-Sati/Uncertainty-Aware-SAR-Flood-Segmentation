@@ -1,0 +1,128 @@
+{
+  "candidate_a_reference": {
+    "model": "weighted_CE_best.pt",
+    "operating_threshold": 0.5,
+    "metrics": {
+      "iou": 0.09693935217680788,
+      "f1": 0.17674514454137827,
+      "precision": 0.1002247784621186,
+      "recall": 0.7472972824554917,
+      "accuracy": 0.7927449907575335,
+      "valid_pixels": 9175040
+    },
+    "uncertainty": {
+      "error_auroc": 0.44517109920886305,
+      "ece": 0.25382392812479637,
+      "brier": 0.1755582492347664,
+      "top10_error": 0.43319342522727344
+    }
+  },
+  "candidate_b_ensemble": {
+    "model": "deep_ensemble_3seed",
+    "operating_threshold": 0.45,
+    "metrics": {
+      "iou": 0.10743820666518868,
+      "f1": 0.1940301608136054,
+      "precision": 0.11137942866249392,
+      "recall": 0.7522432647143887,
+      "accuracy": 0.8139487130301339,
+      "valid_pixels": 9175040
+    },
+    "uncertainty": {
+      "error_auroc": 0.5721622515217989,
+      "ece": 0.2300785661225161,
+      "brier": 0.14771706269379195,
+      "top10_error": 0.5876720017874562
+    }
+  },
+  "per_event": [
+    {
+      "event_id": "EMSR120-2",
+      "chips": 20,
+      "candidate": "Reference_U-Net_0.50",
+      "iou": 0.16335113371603657,
+      "f1": 0.28082859762942236,
+      "precision": 0.1693784361905293,
+      "recall": 0.8211242076168922,
+      "accuracy": 0.8397977828979493,
+      "valid_pixels": 5242880
+    },
+    {
+      "event_id": "EMSR120-2",
+      "chips": 20,
+      "candidate": "Deep_Ensemble_0.45",
+      "iou": 0.1991277336612663,
+      "f1": 0.3321209710549762,
+      "precision": 0.207731732722843,
+      "recall": 0.8278137736963859,
+      "accuracy": 0.8731756210327148,
+      "valid_pixels": 5242880
+    },
+    {
+      "event_id": "EMSR167-1",
+      "chips": 10,
+      "candidate": "Reference_U-Net_0.50",
+      "iou": 0.004962932018611957,
+      "f1": 0.009876845922352972,
+      "precision": 0.005288215975827642,
+      "recall": 0.07465971618882132,
+      "accuracy": 0.802828598022461,
+      "valid_pixels": 2621440
+    },
+    {
+      "event_id": "EMSR167-1",
+      "chips": 10,
+      "candidate": "Deep_Ensemble_0.45",
+      "iou": 0.0044951233277425815,
+      "f1": 0.008950015233226635,
+      "precision": 0.00480311884215533,
+      "recall": 0.06550825369244136,
+      "accuracy": 0.8089027404785156,
+      "valid_pixels": 2621440
+    },
+    {
+      "event_id": "EMSR199-2",
+      "chips": 1,
+      "candidate": "Reference_U-Net_0.50",
+      "iou": 0.07432783631810234,
+      "f1": 0.13837086558761436,
+      "precision": 0.07437352245862884,
+      "recall": 0.9918032786885246,
+      "accuracy": 0.9252700805664062,
+      "valid_pixels": 262144
+    },
+    {
+      "event_id": "EMSR199-2",
+      "chips": 1,
+      "candidate": "Deep_Ensemble_0.45",
+      "iou": 0.0864669873196327,
+      "f1": 0.15917094275077975,
+      "precision": 0.08648589547343101,
+      "recall": 0.9974779319041615,
+      "accuracy": 0.9362411499023438,
+      "valid_pixels": 262144
+    },
+    {
+      "event_id": "EMSR502-4",
+      "chips": 4,
+      "candidate": "Reference_U-Net_0.50",
+      "iou": 0.06412282843258674,
+      "f1": 0.12051771979563164,
+      "precision": 0.0642759665330561,
+      "recall": 0.9641756651751024,
+      "accuracy": 0.49914073944091797,
+      "valid_pixels": 1048576
+    },
+    {
+      "event_id": "EMSR502-4",
+      "chips": 4,
+      "candidate": "Deep_Ensemble_0.45",
+      "iou": 0.06474600754353584,
+      "f1": 0.12161775124738088,
+      "precision": 0.06486341628999696,
+      "recall": 0.9728035154470673,
+      "accuracy": 0.49985599517822266,
+      "valid_pixels": 1048576
+    }
+  ]
+}

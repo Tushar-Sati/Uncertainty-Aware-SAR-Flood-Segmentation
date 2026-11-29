@@ -1,0 +1,11 @@
+{
+  "single_seed_entropy_auroc": 0.8432521067963179,
+  "deep_ensemble_entropy_auroc": 0.8519748943975345,
+  "deep_ensemble_epistemic_var_auroc": 0.6754307374244322,
+  "single_seed_ece": 0.009433624772979434,
+  "deep_ensemble_ece": 0.020827273748137563,
+  "single_seed_brier": 0.051231510752577133,
+  "deep_ensemble_brier": 0.050830156820403906,
+  "deep_ensemble_top10_entropy_error": 0.34342377794111056,
+  "deep_ensemble_top10_variance_error": 0.17639674621449491
+}
