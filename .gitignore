@@ -47,3 +47,5 @@ Thumbs.db
 inference_output/
 temp/
 *.tmp
+
+.vercel

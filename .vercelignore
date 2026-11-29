@@ -1,0 +1,7 @@
+# Vercel Deployment Ignore
+# Keeps Vercel cloud deployment lightweight and static
+checkpoints/
+requirements.txt
+src/
+sample_data/
+.git/
