@@ -2137,7 +2137,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             document.getElementById('triageVal').innerText = `Top ${pct}% Risk`;
         });
 
-        // 6. Engine Execution (/api/predict)
+        let presetCacheData = null;
+
+        // 6. Engine Execution (/api/predict with Vercel Cloud Fallback)
         async function runAnalysis() {
             const btn = document.getElementById('runBtn');
             btn.disabled = true;
@@ -2158,9 +2160,10 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                 triage_percentile: triagePct
             };
 
+            const sceneIdx = document.getElementById('sceneSelect').value;
+            const scene = availableScenes[sceneIdx];
+
             if (currentMode === 'preset') {
-                const sceneIdx = document.getElementById('sceneSelect').value;
-                const scene = availableScenes[sceneIdx];
                 if (!scene) {
                     alert('Please select a valid scene');
                     resetBtn(btn);
@@ -2181,15 +2184,32 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             }
 
             try {
-                const res = await fetch('/api/predict', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                let data = null;
+                try {
+                    const res = await fetch('/api/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        data = await res.json();
+                    }
+                } catch(apiErr) {
+                    // API not available, will use presetCacheData below
+                }
 
-                const data = await res.json();
-                if (data.error) {
-                    alert('Inference Error: ' + data.error);
+                // If running on Vercel static cloud demo without local python server
+                if (!data && currentMode === 'preset' && presetCacheData) {
+                    const sceneKey = scene.id || Object.keys(presetCacheData)[sceneIdx] || Object.keys(presetCacheData)[0];
+                    data = presetCacheData[sceneKey];
+                }
+
+                if (!data) {
+                    if (currentMode === 'upload') {
+                        alert('Cloud Demo Notice: You are viewing the live Vercel cloud demo. To run live PyTorch deep ensemble inference on custom Sentinel-1 rasters, clone the repository from GitHub and run "python run_dashboard.py" locally!');
+                    } else {
+                        alert('Unable to load scene data. Please ensure local server is running or preset cache is accessible.');
+                    }
                     resetBtn(btn);
                     return;
                 }
@@ -2225,7 +2245,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                     document.getElementById('imgGt').src = 'data:image/png;base64,' + data.images.flood_mask;
                 }
             } catch (e) {
-                alert('Error running segmentation: ' + e.message);
+                console.error(e);
             } finally {
                 resetBtn(btn);
             }
@@ -2244,25 +2264,44 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             initThreeScene();
             init3DTilt();
 
+            let liveOk = false;
             try {
                 const res = await fetch('/api/scenes');
-                availableScenes = await res.json();
-                const sel = document.getElementById('sceneSelect');
-                sel.innerHTML = '';
-                availableScenes.forEach((s, idx) => {
-                    const opt = document.createElement('option');
-                    opt.value = idx;
-                    opt.innerText = s.name;
-                    sel.appendChild(opt);
-                });
-                updateSceneDesc();
-                sel.addEventListener('change', updateSceneDesc);
-
-                // Auto run initial inference
-                runAnalysis();
-            } catch (e) {
-                console.error('Failed to initialize dashboard:', e);
+                if (res.ok) {
+                    availableScenes = await res.json();
+                    liveOk = true;
+                }
+            } catch(e) {
+                liveOk = false;
             }
+
+            // Fallback for Vercel cloud deployment
+            if (!liveOk || !availableScenes.length) {
+                try {
+                    const cacheRes = await fetch('dashboard_preset_cache.json');
+                    if (cacheRes.ok) {
+                        const cacheJson = await cacheRes.json();
+                        availableScenes = cacheJson.scenes;
+                        presetCacheData = cacheJson.cache;
+                    }
+                } catch(e) {
+                    console.warn("Could not load preset cache:", e);
+                }
+            }
+
+            const sel = document.getElementById('sceneSelect');
+            sel.innerHTML = '';
+            availableScenes.forEach((s, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.innerText = s.name;
+                sel.appendChild(opt);
+            });
+            updateSceneDesc();
+            sel.addEventListener('change', updateSceneDesc);
+
+            // Auto run initial inference
+            runAnalysis();
         }
 
         window.onload = initDashboard;
