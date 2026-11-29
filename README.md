@@ -5,6 +5,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![IEEE Format](https://img.shields.io/badge/Format-IEEE_Transactions_Manuscript-00629B.svg)](docs/IEEE_TRANSACTIONS_RESEARCH_PAPER.pdf)
+[![Vercel Live Demo](https://img.shields.io/badge/Vercel-Live_3D_Demo-000000?logo=vercel&logoColor=white)](https://uncertainty-aware-sar-flood-segment.vercel.app/)
 [![Plagiarism: 0%](https://img.shields.io/badge/Plagiarism-0.0%25_Verified-success.svg)](docs/PROJECT_DEFENSE_GUIDE.md)
 
 ---
