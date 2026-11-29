@@ -620,7 +620,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     <header>
         <div class="header-title">
             <h1>Sentinel-1 SAR Adaptive Flood Inundation & Uncertainty Dashboard</h1>
-            <p>Option C Two-Tier Benchmark Architecture &bull; Authors: Tushar Sati, Arpit &bull; Mentor: Ms. Isha Chopra</p>
         </div>
         <div class="header-badge">Live Inference Engine</div>
     </header>
