@@ -294,32 +294,37 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentinel-1 SAR Adaptive Flood Inundation & Uncertainty AI</title>
-    <!-- Fonts -->
+    <title>Sentinel-1 SAR Adaptive Flood Inundation &amp; Epistemic Uncertainty</title>
+    <!-- Premium Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Three.js for 3D WebGL Scene -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js for 3D Radar Waveform WebGL -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --bg-void: #030712;
-            --bg-glass: rgba(11, 17, 32, 0.75);
-            --bg-card: rgba(15, 23, 42, 0.65);
-            --bg-card-hover: rgba(30, 41, 59, 0.75);
-            --border-glass: rgba(255, 255, 255, 0.08);
-            --border-glass-glow: rgba(56, 189, 248, 0.35);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-            --accent-cyan: #38bdf8;
-            --accent-cyan-glow: #00f0ff;
-            --accent-indigo: #818cf8;
-            --accent-purple: #c084fc;
-            --accent-emerald: #34d399;
-            --accent-amber: #fbbf24;
-            --accent-rose: #f43f5e;
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            /* GetLayers AI Authentic Dark Palette */
+            --background: #060606;
+            --surface-1: #0d0d0d;
+            --surface-2: #141414;
+            --surface-3: #1a1a1a;
+            --surface-stage: #0a0a0a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a6a6a6;
+            --text-muted: #737373;
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --border-strong: rgba(255, 255, 255, 0.25);
+            --accent-titanium: #bcc0ca;
+            --accent-mercury: #e8eaef;
+            --accent-warm: #ffa582;
+            --accent-mint: #86e3b5;
+            --accent-blue: #93b5ff;
+            --accent-amber: #f4c983;
+            --accent-danger: #ff6e6e;
+            --tw-glass: rgba(13, 13, 13, 0.82);
+            --tw-glass-blur: blur(28px) saturate(140%);
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
 
@@ -332,12 +337,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
         html {
             scroll-behavior: smooth;
+            background-color: var(--background);
         }
 
         body {
             font-family: var(--font-sans);
-            background-color: var(--bg-void);
-            color: var(--text-main);
+            background-color: var(--background);
+            color: var(--text-primary);
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
@@ -353,11 +359,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             height: 100vh;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.85;
+            opacity: 0.65;
         }
 
-        /* Ambient Radial Gradient Mesh */
-        .ambient-mesh {
+        /* Soft Ambient Vignette */
+        .ambient-vignette {
             position: fixed;
             top: 0;
             left: 0;
@@ -365,13 +371,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             height: 100vh;
             z-index: 1;
             pointer-events: none;
-            background: 
-                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.18), transparent 70%),
-                radial-gradient(ellipse 60% 40% at 100% 40%, rgba(129, 140, 248, 0.12), transparent 70%),
-                radial-gradient(ellipse 50% 30% at 0% 70%, rgba(192, 132, 252, 0.08), transparent 60%);
+            background: radial-gradient(circle at 50% 20%, transparent 20%, rgba(6, 6, 6, 0.75) 85%);
         }
 
-        /* Page Content Wrapper */
         .content-layer {
             position: relative;
             z-index: 2;
@@ -380,963 +382,745 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             min-height: 100vh;
         }
 
-        /* Top Navigation Header (Frosted Glass) */
+        /* Studio Navigation Bar (Refined & Minimal) */
         header.nav-header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(3, 7, 18, 0.82);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            border-bottom: 1px solid var(--border-glass);
-            padding: 0.85rem 2.5rem;
+            background: var(--tw-glass);
+            backdrop-filter: var(--tw-glass-blur);
+            -webkit-backdrop-filter: var(--tw-glass-blur);
+            border-bottom: 1px solid var(--border-soft);
+            padding: 0.75rem 2rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.3s ease;
         }
 
-        .brand-cluster {
+        .nav-brand {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.85rem;
             text-decoration: none;
             color: inherit;
         }
 
-        .brand-icon-wrap {
-            position: relative;
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.1));
-            border: 1px solid var(--accent-cyan);
-            border-radius: 10px;
+        .brand-emblem {
+            width: 32px;
+            height: 32px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+            color: var(--text-primary);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
 
-        .brand-icon-wrap svg {
-            width: 20px;
-            height: 20px;
-            fill: none;
-            stroke: var(--accent-cyan);
-            stroke-width: 2;
+        .brand-emblem svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-primary);
+        }
+
+        .brand-text-block {
+            display: flex;
+            flex-direction: column;
         }
 
         .brand-title {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             font-weight: 700;
             letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--text-primary);
         }
 
-        .version-badge {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            font-weight: 600;
-            padding: 0.18rem 0.55rem;
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 999px;
-            color: var(--accent-cyan);
-            letter-spacing: 0.05em;
+        .brand-subtitle {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
         }
 
-        .nav-telemetry {
+        .nav-status-cluster {
             display: flex;
             align-items: center;
             gap: 1.5rem;
             font-family: var(--font-mono);
             font-size: 0.72rem;
-            color: var(--text-muted);
+            color: var(--text-secondary);
         }
 
-        .telemetry-item {
+        .status-node {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }
 
-        .pulse-beacon {
-            width: 7px;
-            height: 7px;
+        .status-dot-active {
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: var(--accent-emerald);
-            box-shadow: 0 0 10px var(--accent-emerald);
-            animation: pulse-ring 2s infinite;
+            background: var(--accent-mint);
+            box-shadow: 0 0 8px var(--accent-mint);
         }
 
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-            70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-        }
-
-        .nav-actions {
+        .nav-right-actions {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
-        .nav-link-btn {
-            font-size: 0.82rem;
+        .nav-btn-link {
+            font-size: 0.8rem;
             font-weight: 500;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             text-decoration: none;
-            padding: 0.45rem 0.85rem;
-            border-radius: 8px;
+            padding: 0.45rem 0.8rem;
+            border-radius: 6px;
             transition: all 0.2s;
         }
 
-        .nav-link-btn:hover {
-            color: var(--text-main);
-            background: rgba(255, 255, 255, 0.05);
+        .nav-btn-link:hover {
+            color: var(--text-primary);
+            background: var(--surface-2);
         }
 
-        .nav-btn-highlight {
+        .nav-btn-primary {
             font-size: 0.8rem;
             font-weight: 600;
-            color: #030712;
-            background: linear-gradient(135deg, var(--accent-cyan), #38bdf8);
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
+            color: #060606;
+            background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 100%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 0.45rem 0.9rem;
+            border-radius: 7px;
             cursor: pointer;
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 0.4rem;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
             transition: all 0.2s;
         }
 
-        .nav-btn-highlight:hover {
+        .nav-btn-primary:hover {
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.25);
             transform: translateY(-1px);
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.6);
         }
 
-        /* Hero Showcase Section */
-        .hero-section {
-            padding: 3.5rem 2.5rem 2rem;
-            max-width: 1440px;
+        /* Hero Editorial Section */
+        .hero-container {
+            max-width: 1400px;
             margin: 0 auto;
+            padding: 3.5rem 2rem 2rem;
             width: 100%;
         }
 
-        .hero-pill {
+        .hero-meta-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.6rem;
-            padding: 0.35rem 0.9rem;
-            background: rgba(56, 189, 248, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-cyan);
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+            gap: 0.5rem;
+            padding: 0.28rem 0.75rem;
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
             margin-bottom: 1.25rem;
-            box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
         }
 
-        .hero-title {
-            font-size: 2.85rem;
+        .hero-heading {
+            font-size: 2.75rem;
             font-weight: 800;
+            letter-spacing: -0.04em;
             line-height: 1.15;
-            letter-spacing: -0.035em;
-            max-width: 950px;
-            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 40%, var(--accent-cyan) 85%, var(--accent-indigo) 100%);
+            max-width: 900px;
+            background: linear-gradient(180deg, #ffffff 0%, #cfcfcf 60%, #888888 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 1rem;
         }
 
-        .hero-desc {
+        .hero-description {
             font-size: 1.05rem;
-            color: var(--text-muted);
-            max-width: 820px;
+            color: var(--text-secondary);
+            max-width: 760px;
             line-height: 1.6;
             margin-bottom: 2rem;
             font-weight: 400;
         }
 
-        /* Telemetry Ribbon */
-        .telemetry-ribbon {
+        /* Mission Telemetry Ribbon (Tactile Studio Style) */
+        .telemetry-strip {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1.25rem;
-            margin-bottom: 2.5rem;
+            gap: 1rem;
+            margin-bottom: 2rem;
         }
 
-        .telemetry-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: 14px;
-            padding: 1.15rem 1.4rem;
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        .strip-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            transition: border-color 0.2s, transform 0.2s;
         }
 
-        .telemetry-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-            opacity: 0.6;
-        }
-
-        .telemetry-card:hover {
-            border-color: var(--border-glass-glow);
+        .strip-card:hover {
+            border-color: var(--border-hover);
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.1);
         }
 
-        .telemetry-label {
+        .strip-tag {
             font-family: var(--font-mono);
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--text-dim);
-            letter-spacing: 0.05em;
+            font-size: 0.68rem;
+            color: var(--text-muted);
             text-transform: uppercase;
-            margin-bottom: 0.4rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.35rem;
             display: flex;
-            align-items: center;
             justify-content: space-between;
         }
 
-        .telemetry-val {
-            font-size: 1.45rem;
+        .strip-val {
+            font-size: 1.35rem;
             font-weight: 700;
-            color: #ffffff;
             letter-spacing: -0.02em;
+            color: var(--text-primary);
         }
 
-        .telemetry-sub {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
-
-        /* Main Workspace Layout (Two-Column) */
-        .workspace-grid {
-            display: grid;
-            grid-template-columns: 390px 1fr;
-            gap: 1.75rem;
-            max-width: 1440px;
-            margin: 0 auto 3rem;
-            padding: 0 2.5rem;
-            width: 100%;
-            align-items: start;
-        }
-
-        /* Left Cockpit Control Suite */
-        .cockpit-panel {
-            background: var(--bg-glass);
-            border: 1px solid var(--border-glass);
-            border-radius: 18px;
-            padding: 1.75rem;
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            position: sticky;
-            top: 5rem;
-        }
-
-        .cockpit-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border-glass);
-            padding-bottom: 0.9rem;
-        }
-
-        .cockpit-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .cockpit-title svg {
-            width: 16px;
-            height: 16px;
-            stroke: var(--accent-cyan);
-        }
-
-        .hud-chip {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            padding: 0.2rem 0.5rem;
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 6px;
-            color: var(--accent-cyan);
-        }
-
-        /* Tab Switcher */
-        .tab-switcher {
-            display: flex;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid var(--border-glass);
-            border-radius: 10px;
-            padding: 0.25rem;
-            gap: 0.25rem;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 0.6rem 0.8rem;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.15));
-            color: #ffffff;
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.15);
-        }
-
-        /* Form Controls */
-        .form-block {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .form-label-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .form-label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-main);
-            letter-spacing: -0.01em;
-        }
-
-        .form-value-tag {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-cyan);
-            background: rgba(56, 189, 248, 0.1);
-            padding: 0.15rem 0.45rem;
-            border-radius: 4px;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-        }
-
-        select.custom-select {
-            background-color: rgba(3, 7, 18, 0.6);
-            border: 1px solid var(--border-glass);
-            color: var(--text-main);
-            padding: 0.75rem 0.9rem;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            outline: none;
-            width: 100%;
-            transition: border-color 0.2s;
-            cursor: pointer;
-        }
-
-        select.custom-select:focus {
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
-        }
-
-        /* 3D Holographic Dropzone */
-        .hologram-dropzone {
-            border: 2px dashed rgba(56, 189, 248, 0.3);
-            border-radius: 12px;
-            padding: 1.6rem 1rem;
-            text-align: center;
-            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.05) 0%, rgba(3, 7, 18, 0.4) 100%);
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hologram-dropzone:hover, .hologram-dropzone.dragover {
-            border-color: var(--accent-cyan);
-            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12) 0%, rgba(3, 7, 18, 0.6) 100%);
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
-        }
-
-        .dropzone-radar-anim {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 0.75rem;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .dropzone-radar-anim::before, .dropzone-radar-anim::after {
-            content: '';
-            position: absolute;
-            border: 1px solid var(--accent-cyan);
-            border-radius: 50%;
-            animation: radar-sweep 2.5s infinite linear;
-        }
-
-        .dropzone-radar-anim::before {
-            width: 100%;
-            height: 100%;
-            opacity: 0.4;
-        }
-
-        .dropzone-radar-anim::after {
-            width: 60%;
-            height: 60%;
-            opacity: 0.7;
-            animation-duration: 1.8s;
-        }
-
-        @keyframes radar-sweep {
-            0% { transform: scale(0.6); opacity: 0.8; }
-            100% { transform: scale(1.4); opacity: 0; }
-        }
-
-        .dropzone-title {
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 0.25rem;
-        }
-
-        .dropzone-desc {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .file-loaded-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.65rem 0.85rem;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid var(--accent-cyan);
-            border-radius: 8px;
-            font-size: 0.8rem;
-            color: #ffffff;
-            margin-top: 0.5rem;
-        }
-
-        /* Model Radio Selection Cards */
-        .model-cards-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-        }
-
-        .model-card-option {
-            position: relative;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            padding: 0.8rem 0.95rem;
-            background: rgba(3, 7, 18, 0.45);
-            border: 1px solid var(--border-glass);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .model-card-option:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .model-card-option input[type="radio"] {
-            margin-top: 0.2rem;
-            accent-color: var(--accent-cyan);
-            cursor: pointer;
-        }
-
-        .model-info-block {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .model-name {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #ffffff;
-        }
-
-        .model-subtext {
+        .strip-caption {
             font-size: 0.72rem;
             color: var(--text-muted);
             margin-top: 0.15rem;
         }
 
-        /* Sliders */
+        /* Studio Workspace Layout */
+        .studio-workspace {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            width: 100%;
+            align-items: start;
+        }
+
+        /* Left Cockpit Controls */
+        .cockpit-panel {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+            position: sticky;
+            top: 5rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .cockpit-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 0.75rem;
+        }
+
+        .cockpit-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cockpit-badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 0.15rem 0.45rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        /* Tactile Segmented Control */
+        .segmented-control {
+            display: flex;
+            background: var(--surface-stage);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 0.2rem;
+            gap: 0.2rem;
+        }
+
+        .segment-btn {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .segment-btn.active {
+            background: var(--surface-2);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Form Inputs */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .control-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .control-value-pill {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-primary);
+            background: var(--surface-stage);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-soft);
+        }
+
+        select.studio-select {
+            background-color: var(--surface-stage);
+            border: 1px solid var(--border-soft);
+            color: var(--text-primary);
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            outline: none;
+            width: 100%;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select.studio-select:focus {
+            border-color: var(--border-strong);
+        }
+
+        /* Tactile Dropzone */
+        .studio-dropzone {
+            border: 1px dashed var(--border-strong);
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            background: var(--surface-stage);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .studio-dropzone:hover, .studio-dropzone.dragover {
+            border-color: var(--text-primary);
+            background: var(--surface-2);
+        }
+
+        .dropzone-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        .dropzone-text {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .dropzone-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .file-status-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            margin-top: 0.4rem;
+        }
+
+        /* Architecture Toggle Cards */
+        .model-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .model-card-label {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            padding: 0.7rem 0.85rem;
+            background: var(--surface-stage);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .model-card-label:hover {
+            border-color: var(--border-hover);
+        }
+
+        .model-card-label input[type="radio"] {
+            margin-top: 0.2rem;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .model-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .model-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        /* Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
             width: 100%;
-            height: 6px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.1);
+            height: 5px;
+            border-radius: 3px;
+            background: var(--surface-3);
             outline: none;
             cursor: pointer;
-            margin: 0.4rem 0;
+            margin: 0.35rem 0;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            background: var(--accent-cyan);
-            border: 2px solid #ffffff;
-            box-shadow: 0 0 10px var(--accent-cyan);
+            background: #ffffff;
+            border: 2px solid var(--surface-1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
             cursor: pointer;
-            transition: transform 0.15s;
+            transition: transform 0.1s;
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-            box-shadow: 0 0 18px var(--accent-cyan-glow);
+            transform: scale(1.15);
         }
 
-        /* Cinematic Action CTA Button */
-        .btn-cinematic-run {
-            position: relative;
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #4338ca 100%);
-            color: #ffffff;
-            border: none;
-            padding: 0.95rem 1.5rem;
-            border-radius: 12px;
-            font-size: 0.92rem;
+        /* Primary Action Button */
+        .btn-studio-run {
+            background: linear-gradient(180deg, #ffffff 0%, #d8d8d8 100%);
+            color: #060606;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 0.85rem 1.25rem;
+            border-radius: 9px;
+            font-size: 0.85rem;
             font-weight: 700;
             letter-spacing: -0.01em;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.6rem;
-            box-shadow: 0 0 25px rgba(2, 132, 199, 0.45);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow: hidden;
+            gap: 0.5rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.2s;
             width: 100%;
-            margin-top: 0.5rem;
+            margin-top: 0.35rem;
         }
 
-        .btn-cinematic-run::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 60%);
-            transform: scale(0);
-            transition: transform 0.5s ease-out;
+        .btn-studio-run:hover {
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
         }
 
-        .btn-cinematic-run:hover::before {
-            transform: scale(1);
-        }
-
-        .btn-cinematic-run:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 35px rgba(56, 189, 248, 0.65);
-        }
-
-        .btn-cinematic-run:disabled {
-            opacity: 0.6;
+        .btn-studio-run:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
 
-        /* Right Content: KPIs + 6 Visualizer Panels */
-        .visualizer-suite {
+        /* Right Workspace & Visualizer */
+        .visualizer-column {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.35rem;
         }
 
-        /* 4 KPI Glass Cards */
-        .kpi-grid {
+        /* 4 KPI Cards */
+        .metrics-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1.25rem;
+            gap: 1rem;
         }
 
-        .kpi-glass-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: 16px;
-            padding: 1.3rem;
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
+        .metric-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 1.15rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: border-color 0.2s, transform 0.2s;
         }
 
-        .kpi-glass-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-            opacity: 0.5;
+        .metric-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
         }
 
-        .kpi-glass-card:hover {
-            border-color: var(--border-glass-glow);
-            transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(56, 189, 248, 0.15);
-        }
-
-        .kpi-header {
+        .metric-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
         }
 
-        .kpi-title {
+        .metric-label {
             font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-dim);
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        .kpi-icon {
-            width: 18px;
-            height: 18px;
-            stroke: var(--accent-cyan);
-            opacity: 0.8;
-        }
-
-        .kpi-number {
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.03em;
-            line-height: 1.1;
-        }
-
-        .kpi-footer {
-            font-size: 0.75rem;
+            font-size: 0.68rem;
             color: var(--text-muted);
-            margin-top: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        /* Validation Banner */
-        .eval-status-ribbon {
-            background: linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(16, 185, 129, 0.05));
-            border: 1px solid rgba(52, 211, 153, 0.3);
-            border-radius: 12px;
-            padding: 0.85rem 1.5rem;
+        .metric-icon {
+            width: 15px;
+            height: 15px;
+            stroke: var(--text-secondary);
+        }
+
+        .metric-number {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .metric-caption {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        /* Evaluation Status Ribbon */
+        .eval-ribbon {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 0.75rem 1.25rem;
             display: none;
             align-items: center;
             justify-content: space-around;
-            backdrop-filter: blur(16px);
         }
 
-        .eval-metric-node {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.82rem;
-            color: var(--text-main);
-        }
-
-        .eval-metric-node strong {
-            font-family: var(--font-mono);
-            font-size: 0.95rem;
-            color: var(--accent-emerald);
-        }
-
-        /* 6 Visual Panels Grid */
-        .panels-hex-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.25rem;
-        }
-
-        .visual-panel-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: 16px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            backdrop-filter: blur(20px);
-            position: relative;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .visual-panel-card:hover {
-            border-color: var(--border-glass-glow);
-            transform: translateY(-4px) scale(1.01);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.15);
-        }
-
-        .panel-top-bar {
-            padding: 0.75rem 1rem;
-            background: rgba(3, 7, 18, 0.65);
-            border-bottom: 1px solid var(--border-glass);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .panel-name {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #ffffff;
+        .eval-stat-item {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
             display: flex;
             align-items: center;
             gap: 0.4rem;
         }
 
-        .panel-badge {
+        .eval-stat-item strong {
             font-family: var(--font-mono);
-            font-size: 0.68rem;
-            font-weight: 600;
-            padding: 0.15rem 0.45rem;
-            border-radius: 5px;
-            letter-spacing: 0.02em;
+            font-size: 0.9rem;
+            color: var(--accent-mint);
         }
 
-        /* Canvas Image Frame */
-        .panel-frame {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            background: #020408;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            cursor: pointer;
-        }
-
-        .panel-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
-        }
-
-        .visual-panel-card:hover .panel-frame img {
-            transform: scale(1.04);
-        }
-
-        /* HUD Crosshairs in Panel Corners */
-        .hud-corner {
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            border-color: rgba(56, 189, 248, 0.4);
-            pointer-events: none;
-            z-index: 10;
-        }
-        .hud-corner.tl { top: 6px; left: 6px; border-top: 1px solid; border-left: 1px solid; }
-        .hud-corner.tr { top: 6px; right: 6px; border-top: 1px solid; border-right: 1px solid; }
-        .hud-corner.bl { bottom: 6px; left: 6px; border-bottom: 1px solid; border-left: 1px solid; }
-        .hud-corner.br { bottom: 6px; right: 6px; border-bottom: 1px solid; border-right: 1px solid; }
-
-        .frame-inspect-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(3, 7, 18, 0.6);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-            gap: 0.5rem;
-            color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .visual-panel-card:hover .frame-inspect-overlay {
-            opacity: 1;
-        }
-
-        /* Architecture Pipeline Section */
-        .pipeline-section {
-            max-width: 1440px;
-            margin: 2rem auto 4rem;
-            padding: 0 2.5rem;
-            width: 100%;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-
-        .section-tag {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--accent-cyan);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 0.4rem;
-        }
-
-        .section-title {
-            font-size: 1.85rem;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            color: #ffffff;
-        }
-
-        .pipeline-cards-row {
+        /* 6 Multi-Spectral Visualizer Panels */
+        .studio-panels-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.5rem;
-            position: relative;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.15rem;
         }
 
-        .pipeline-step-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: 16px;
-            padding: 1.6rem;
-            backdrop-filter: blur(20px);
-            position: relative;
-            transition: all 0.3s;
-        }
-
-        .pipeline-step-card:hover {
-            border-color: var(--border-glass-glow);
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.15);
-        }
-
-        .step-num {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            background: rgba(56, 189, 248, 0.1);
-            padding: 0.2rem 0.55rem;
-            border-radius: 6px;
-            display: inline-block;
-            margin-bottom: 0.8rem;
-        }
-
-        .step-name {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 0.5rem;
-        }
-
-        .step-desc {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-        }
-
-        /* Lightbox Modal */
-        .lightbox-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 999;
-            background: rgba(3, 7, 18, 0.88);
-            backdrop-filter: blur(20px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .lightbox-overlay.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .lightbox-modal {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid var(--border-glass-glow);
-            border-radius: 20px;
-            max-width: 800px;
-            width: 100%;
+        .panel-box {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 50px rgba(56, 189, 248, 0.25);
             display: flex;
             flex-direction: column;
+            transition: border-color 0.2s, transform 0.2s;
         }
 
-        .lightbox-header {
-            padding: 1.1rem 1.5rem;
-            background: rgba(3, 7, 18, 0.6);
-            border-bottom: 1px solid var(--border-glass);
+        .panel-box:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .panel-bar {
+            padding: 0.65rem 0.9rem;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border-soft);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .lightbox-title-block h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #ffffff;
+        .panel-title-text {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-primary);
         }
 
-        .lightbox-title-block p {
+        .panel-pill {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-soft);
+            color: var(--text-secondary);
+            background: var(--surface-stage);
+        }
+
+        .panel-image-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .panel-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .panel-box:hover .panel-image-wrap img {
+            transform: scale(1.03);
+        }
+
+        .panel-hover-scrim {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            gap: 0.4rem;
+            color: #ffffff;
             font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .panel-box:hover .panel-hover-scrim {
+            opacity: 1;
+        }
+
+        /* Split Compare Modal */
+        .lightbox-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(6, 6, 6, 0.92);
+            backdrop-filter: blur(16px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .lightbox-backdrop.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-window {
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            max-width: 820px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lightbox-top {
+            padding: 1rem 1.25rem;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .lightbox-headline h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .lightbox-headline p {
+            font-size: 0.75rem;
             color: var(--text-muted);
         }
 
         .lightbox-close-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: none;
-            color: #ffffff;
-            width: 32px;
-            height: 32px;
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             cursor: pointer;
             display: flex;
@@ -1346,67 +1130,136 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         }
 
         .lightbox-close-btn:hover {
-            background: rgba(239, 68, 68, 0.3);
-            color: #ef4444;
+            border-color: var(--text-primary);
+            color: var(--text-primary);
         }
 
-        .lightbox-body {
-            padding: 1.5rem;
+        .lightbox-canvas {
+            padding: 1.25rem;
             display: flex;
             align-items: center;
             justify-content: center;
             background: #000000;
         }
 
-        .lightbox-body img {
+        .lightbox-canvas img {
             max-width: 100%;
             max-height: 65vh;
             object-fit: contain;
-            border-radius: 8px;
+            border-radius: 6px;
         }
 
-        .lightbox-footer {
-            padding: 1rem 1.5rem;
-            background: rgba(3, 7, 18, 0.6);
-            border-top: 1px solid var(--border-glass);
+        .lightbox-bottom-bar {
+            padding: 0.85rem 1.25rem;
+            background: var(--surface-2);
+            border-top: 1px solid var(--border-soft);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        /* Footer */
-        footer.cinematic-footer {
-            background: rgba(3, 7, 18, 0.95);
-            border-top: 1px solid var(--border-glass);
-            padding: 2rem 2.5rem;
+        /* 4-Step Engineering Architecture */
+        .architecture-section {
+            max-width: 1400px;
+            margin: 2.5rem auto 4rem;
+            padding: 0 2rem;
+            width: 100%;
+        }
+
+        .arch-header {
+            margin-bottom: 1.75rem;
+        }
+
+        .arch-tag {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.35rem;
+        }
+
+        .arch-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .arch-cards-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+        }
+
+        .arch-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 1.35rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .arch-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .arch-step-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .arch-step-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .arch-step-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* Minimal Studio Footer */
+        footer.studio-footer {
+            background: var(--surface-stage);
+            border-top: 1px solid var(--border-soft);
+            padding: 2.5rem 2rem;
             text-align: center;
             margin-top: auto;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
-        .footer-telemetry {
+        .footer-specs {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1rem;
+            gap: 1.75rem;
+            margin-bottom: 0.75rem;
             font-family: var(--font-mono);
             font-size: 0.72rem;
+            color: var(--text-secondary);
         }
 
         /* Responsive Breakpoints */
-        @media (max-width: 1200px) {
-            .workspace-grid {
+        @media (max-width: 1100px) {
+            .studio-workspace {
                 grid-template-columns: 1fr;
             }
             .cockpit-panel {
                 position: static;
             }
-            .telemetry-ribbon, .kpi-grid, .pipeline-cards-row {
+            .telemetry-strip, .metrics-row, .arch-cards-row {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .panels-hex-grid {
+            .studio-panels-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -1415,405 +1268,369 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             header.nav-header {
                 padding: 0.75rem 1rem;
             }
-            .nav-telemetry {
+            .nav-status-cluster {
                 display: none;
             }
-            .hero-section, .workspace-grid, .pipeline-section {
+            .hero-container, .studio-workspace, .architecture-section {
                 padding: 1.5rem 1rem;
             }
-            .hero-title {
+            .hero-heading {
                 font-size: 2rem;
             }
-            .telemetry-ribbon, .kpi-grid, .panels-hex-grid, .pipeline-cards-row {
+            .telemetry-strip, .metrics-row, .studio-panels-grid, .arch-cards-row {
                 grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Three.js 3D Background Canvas -->
+    <!-- 3D Radar Waveform WebGL Canvas -->
     <canvas id="webgl-canvas"></canvas>
-    <div class="ambient-mesh"></div>
+    <div class="ambient-vignette"></div>
 
     <div class="content-layer">
-        <!-- Floating Glass Navigation Header -->
+        <!-- Studio Navigation Bar -->
         <header class="nav-header">
-            <a href="#" class="brand-cluster">
-                <div class="brand-icon-wrap">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M4.93 4.93a10 10 0 0 1 14.14 0"></path>
-                        <path d="M7.76 7.76a6 6 0 0 1 8.48 0"></path>
+            <a href="#" class="nav-brand">
+                <div class="brand-emblem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 3a9 9 0 0 1 9 9"></path>
+                        <path d="M12 7a5 5 0 0 1 5 5"></path>
                     </svg>
                 </div>
-                <div>
-                    <div class="brand-title">SENTINEL-1 SAR AI</div>
+                <div class="brand-text-block">
+                    <span class="brand-title">Sentinel-1 SAR AI</span>
+                    <span class="brand-subtitle">Copernicus Radar Intelligence Platform</span>
                 </div>
-                <span class="version-badge">v2.4 CINEMATIC 3D</span>
             </a>
 
-            <div class="nav-telemetry">
-                <div class="telemetry-item">
-                    <span class="pulse-beacon"></span>
+            <div class="nav-status-cluster">
+                <div class="status-node">
+                    <span class="status-dot-active"></span>
                     <span>C-BAND 5.405 GHz</span>
                 </div>
-                <div class="telemetry-item">
-                    <span>POL: VV+VH</span>
+                <div class="status-node">
+                    <span>POLARIZATION: VV + VH</span>
                 </div>
-                <div class="telemetry-item">
-                    <span>GSD: 10m</span>
+                <div class="status-node">
+                    <span>RESOLUTION: 10m GSD</span>
                 </div>
-                <div class="telemetry-item">
+                <div class="status-node">
                     <span>CONSENSUS: M=3</span>
                 </div>
             </div>
 
-            <div class="nav-actions">
-                <a href="#cockpit" class="nav-link-btn">Cockpit</a>
-                <a href="#visualizer" class="nav-link-btn">Visualizer</a>
-                <a href="#pipeline" class="nav-link-btn">Architecture</a>
-                <a href="#cockpit" class="nav-btn-highlight">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <div class="nav-right-actions">
+                <a href="#cockpit" class="nav-btn-link">Workspace</a>
+                <a href="#architecture" class="nav-btn-link">Pipeline</a>
+                <a href="#cockpit" class="nav-btn-primary">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     <span>Run Engine</span>
                 </a>
             </div>
         </header>
 
-        <!-- Cinematic Hero Showcase -->
-        <section class="hero-section">
-            <div class="hero-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-                Autonomous Deep Learning Radar Intelligence
+        <!-- Editorial Hero Section -->
+        <section class="hero-container">
+            <div class="hero-meta-pill">
+                <span>Option C Two-Tier Benchmark</span>
+                <span>&bull;</span>
+                <span>Copernicus EMS Confirmatory Gate</span>
             </div>
-            <h1 class="hero-title">Adaptive Flood Inundation &amp; Epistemic Uncertainty Mapping</h1>
-            <p class="hero-desc">
-                High-fidelity dual-polarization Sentinel-1 SAR flood segmentation powered by a 3-seed Deep Ensemble architecture. Quantifying Bayesian predictive entropy and flagging emergency rescue triage alerts in near real-time.
+            <h1 class="hero-heading">Uncertainty-Aware Adaptive Flood Segmentation</h1>
+            <p class="hero-description">
+                Production-grade multi-model deep ensemble framework resolving radar speckle noise, terrain shadow ambiguities, and emergency rescue triage in all-weather C-band SAR observations.
             </p>
 
-            <!-- Mission Telemetry Ribbon -->
-            <div class="telemetry-ribbon">
-                <div class="telemetry-card tilt-card">
-                    <div class="telemetry-label">Spatial Resolution <span>S-1 IWS</span></div>
-                    <div class="telemetry-val">10 Meters</div>
-                    <div class="telemetry-sub">Ground Sampling Distance (GSD)</div>
+            <!-- Mission Telemetry Strip -->
+            <div class="telemetry-strip">
+                <div class="strip-card">
+                    <div class="strip-tag">Spatial Resolution <span>S-1 IWS</span></div>
+                    <div class="strip-val">10 Meters</div>
+                    <div class="strip-caption">Ground Sampling Distance</div>
                 </div>
-                <div class="telemetry-card tilt-card">
-                    <div class="telemetry-label">Polarization Channels <span>Radar</span></div>
-                    <div class="telemetry-val">Dual VV + VH</div>
-                    <div class="telemetry-sub">Co-polar + Cross-polar Backscatter</div>
+                <div class="strip-card">
+                    <div class="strip-tag">Polarization Channels <span>Radar</span></div>
+                    <div class="strip-val">Dual VV + VH</div>
+                    <div class="strip-caption">Co-polar &amp; Cross-polar Backscatter</div>
                 </div>
-                <div class="telemetry-card tilt-card">
-                    <div class="telemetry-label">Deep Ensemble <span>Bayesian</span></div>
-                    <div class="telemetry-val">3-Seed Models</div>
-                    <div class="telemetry-sub">Disagreement Variance Decomposition</div>
+                <div class="strip-card">
+                    <div class="strip-tag">Deep Ensemble <span>Bayesian</span></div>
+                    <div class="strip-val">3-Seed Models</div>
+                    <div class="strip-caption">Epistemic Disagreement Engine</div>
                 </div>
-                <div class="telemetry-card tilt-card">
-                    <div class="telemetry-label">Triage Calibration <span>AUROC</span></div>
-                    <div class="telemetry-val">0.8520</div>
-                    <div class="telemetry-sub">Top 10% Rescue Alert Precision</div>
+                <div class="strip-card">
+                    <div class="strip-tag">Triage Precision <span>Calibration</span></div>
+                    <div class="strip-val">0.8520 AUROC</div>
+                    <div class="strip-caption">Top 10% Rescue Alert Concentration</div>
                 </div>
             </div>
         </section>
 
-        <!-- Workspace Section (Cockpit + Visualizer Suite) -->
-        <main class="workspace-grid" id="cockpit">
-            <!-- Left Cockpit Control Suite -->
-            <aside class="cockpit-panel tilt-card">
-                <div class="cockpit-header">
+        <!-- Studio Workspace (Cockpit + Visualizer Grid) -->
+        <main class="studio-workspace" id="cockpit">
+            <!-- Left Cockpit Controls -->
+            <aside class="cockpit-panel">
+                <div class="cockpit-title-row">
                     <div class="cockpit-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                        SAR Ingestion Cockpit
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                        SAR Ingestion Studio
                     </div>
-                    <span class="hud-chip">LIVE CONSOLE</span>
+                    <span class="cockpit-badge">v2.4 STUDIO</span>
                 </div>
 
-                <!-- Ingestion Mode Tabs -->
-                <div class="tab-switcher">
-                    <button class="tab-btn active" id="tabPreset" onclick="switchMode('preset')">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                <!-- Mode Switcher -->
+                <div class="segmented-control">
+                    <button class="segment-btn active" id="tabPreset" onclick="switchMode('preset')">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                         Benchmark Archive
                     </button>
-                    <button class="tab-btn" id="tabUpload" onclick="switchMode('upload')">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <button class="segment-btn" id="tabUpload" onclick="switchMode('upload')">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         Upload Custom SAR
                     </button>
                 </div>
 
                 <!-- Mode 1: Benchmark Scene Selector -->
-                <div id="presetContainer" class="form-block">
-                    <div class="form-label-row">
-                        <label class="form-label" for="sceneSelect">Select Benchmark Scene</label>
-                        <span class="hud-chip">VERIFIED TILES</span>
+                <div id="presetContainer" class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-label" for="sceneSelect">Benchmark Scene</label>
+                        <span class="control-value-pill">VERIFIED DATASETS</span>
                     </div>
-                    <select id="sceneSelect" class="custom-select"></select>
-                    <span id="sceneDesc" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;"></span>
+                    <select id="sceneSelect" class="studio-select"></select>
+                    <span id="sceneDesc" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem;"></span>
                 </div>
 
-                <!-- Mode 2: Holographic Custom File Upload -->
-                <div id="uploadContainer" class="form-block" style="display: none;">
-                    <div class="form-label-row">
-                        <label class="form-label">Upload Sentinel-1 SAR Raster</label>
-                        <span class="hud-chip">GEO-TIFF / NPY</span>
+                <!-- Mode 2: Custom SAR Ingestion Dropzone -->
+                <div id="uploadContainer" class="control-group" style="display: none;">
+                    <div class="control-label-row">
+                        <label class="control-label">Sentinel-1 Raster</label>
+                        <span class="control-value-pill">.TIF / .NPY</span>
                     </div>
-                    <div class="hologram-dropzone" id="dropzone" onclick="document.getElementById('sarFileInput').click()">
-                        <div class="dropzone-radar-anim">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                        </div>
-                        <div class="dropzone-title">Select File or Drag &amp; Drop</div>
-                        <div class="dropzone-desc">Dual-pol GeoTIFF (<code>.tif</code>) or NumPy (<code>.npy</code>)</div>
+                    <div class="studio-dropzone" id="dropzone" onclick="document.getElementById('sarFileInput').click()">
+                        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <div class="dropzone-text">Choose File or Drag &amp; Drop</div>
+                        <div class="dropzone-sub">Dual-Pol GeoTIFF or NumPy array (VV + VH)</div>
                     </div>
                     <input type="file" id="sarFileInput" accept=".tif,.tiff,.npy" style="display: none;" onchange="handleFileSelect(event)">
-                    <div id="fileInfoBox" class="file-loaded-banner">
-                        <span id="uploadedFileName" style="font-weight: 600;">scene.tif</span>
-                        <span id="uploadedFileSize" style="font-family: var(--font-mono); font-size: 0.72rem;">0 KB</span>
+                    <div id="fileInfoBox" class="file-status-box">
+                        <span id="uploadedFileName" style="font-weight: 600;">raster.tif</span>
+                        <span id="uploadedFileSize" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary);">0 KB</span>
                     </div>
                 </div>
 
-                <!-- Model Architecture Selection -->
-                <div class="form-block">
-                    <div class="form-label-row">
-                        <label class="form-label">Neural Network Architecture</label>
+                <!-- Model Architecture Selector -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-label">Model Architecture</label>
                     </div>
-                    <div class="model-cards-group">
-                        <label class="model-card-option">
+                    <div class="model-picker">
+                        <label class="model-card-label">
                             <input type="radio" name="modelType" value="ensemble" checked>
-                            <div class="model-info-block">
-                                <span class="model-name">Candidate B: 3-Seed Deep Ensemble</span>
-                                <span class="model-subtext">Seeds 2026, 2027, 2028 &bull; Bayesian Entropy &amp; Variance</span>
+                            <div>
+                                <div class="model-title">Candidate B: 3-Seed Deep Ensemble</div>
+                                <div class="model-desc">Seeds 2026, 2027, 2028 &bull; Epistemic Variance &amp; Entropy</div>
                             </div>
                         </label>
-                        <label class="model-card-option">
+                        <label class="model-card-label">
                             <input type="radio" name="modelType" value="baseline">
-                            <div class="model-info-block">
-                                <span class="model-name">Candidate A: Reference Baseline U-Net</span>
-                                <span class="model-subtext">Single deterministic model &bull; Standard cross-entropy</span>
+                            <div>
+                                <div class="model-title">Candidate A: Reference Baseline U-Net</div>
+                                <div class="model-desc">Deterministic single model &bull; Standard cross-entropy</div>
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <!-- Decision Threshold Slider -->
-                <div class="form-block">
-                    <div class="form-label-row">
-                        <label class="form-label" for="thresholdRange">Decision Threshold (&tau;)</label>
-                        <span id="thresholdVal" class="form-value-tag">&tau; = 0.450</span>
+                <!-- Operating Threshold Slider -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-label" for="thresholdRange">Decision Threshold (&tau;)</label>
+                        <span id="thresholdVal" class="control-value-pill">&tau; = 0.450</span>
                     </div>
                     <input type="range" id="thresholdRange" min="0.10" max="0.90" step="0.025" value="0.45">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono);">
                         <span>0.10 (Sensitive)</span>
                         <span>0.45 (Optimal)</span>
                         <span>0.90 (Conservative)</span>
                     </div>
                 </div>
 
-                <!-- Emergency Triage Alert Slider -->
-                <div class="form-block">
-                    <div class="form-label-row">
-                        <label class="form-label" for="triageRange">Emergency Triage Alert (&alpha;)</label>
-                        <span id="triageVal" class="form-value-tag" style="color: var(--accent-amber); border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.1);">Top 10% Risk</span>
+                <!-- Emergency Triage Risk Slider -->
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label class="control-label" for="triageRange">Emergency Triage Alert (&alpha;)</label>
+                        <span id="triageVal" class="control-value-pill" style="color: var(--accent-warm);">Top 10% Risk</span>
                     </div>
                     <input type="range" id="triageRange" min="80" max="98" step="2" value="90">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono);">
                         <span>Top 20%</span>
-                        <span>Top 10% (Paper Default)</span>
+                        <span>Top 10% (Default)</span>
                         <span>Top 2%</span>
                     </div>
                 </div>
 
-                <!-- Launch Button -->
-                <button class="btn-cinematic-run" id="runBtn" onclick="runAnalysis()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <!-- Execution Button -->
+                <button class="btn-studio-run" id="runBtn" onclick="runAnalysis()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     <span>Run Flood Segmentation</span>
                 </button>
             </aside>
 
-            <!-- Right Visualizer Suite -->
-            <section class="visualizer-suite" id="visualizer">
-                <!-- 4 KPI Holographic Stat Cards -->
-                <div class="kpi-grid">
-                    <div class="kpi-glass-card tilt-card">
-                        <div class="kpi-header">
-                            <span class="kpi-title">Inundated Surface</span>
-                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            <!-- Right Visualizer Column -->
+            <section class="visualizer-column" id="visualizer">
+                <!-- 4 KPI Metrics Cards -->
+                <div class="metrics-row">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Inundated Surface</span>
+                            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
                         </div>
-                        <div class="kpi-number" id="statArea">-- km&sup2;</div>
-                        <div class="kpi-footer">
-                            <span id="statPercent">--% of scene coverage</span>
-                        </div>
+                        <div class="metric-number" id="statArea">-- km&sup2;</div>
+                        <div class="metric-caption" id="statPercent">--% of scene coverage</div>
                     </div>
 
-                    <div class="kpi-glass-card tilt-card">
-                        <div class="kpi-header">
-                            <span class="kpi-title">Triage Alert Zone</span>
-                            <svg class="kpi-icon" style="stroke: var(--accent-rose);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Triage Alert Zone</span>
+                            <svg class="metric-icon" style="stroke: var(--accent-danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path></svg>
                         </div>
-                        <div class="kpi-number" style="color: var(--accent-rose);" id="statTriage">-- km&sup2;</div>
-                        <div class="kpi-footer">
-                            <span>High ambiguity rescue dispatch</span>
-                        </div>
+                        <div class="metric-number" style="color: var(--accent-danger);" id="statTriage">-- km&sup2;</div>
+                        <div class="metric-caption">High ambiguity dispatch zone</div>
                     </div>
 
-                    <div class="kpi-glass-card tilt-card">
-                        <div class="kpi-header">
-                            <span class="kpi-title">Shannon Predictive Entropy</span>
-                            <svg class="kpi-icon" style="stroke: var(--accent-amber);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M2 12l5-5m-5 5 5 5M22 12l-5-5m5 5-5 5"></path></svg>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Shannon Entropy</span>
+                            <svg class="metric-icon" style="stroke: var(--accent-amber);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M2 12l5-5m-5 5 5 5M22 12l-5-5m5 5-5 5"></path></svg>
                         </div>
-                        <div class="kpi-number" id="statEntropy">--</div>
-                        <div class="kpi-footer">
-                            <span>H(p) in information bits [0 - 1.0]</span>
-                        </div>
+                        <div class="metric-number" id="statEntropy">--</div>
+                        <div class="metric-caption">H(p) in information bits [0 - 1.0]</div>
                     </div>
 
-                    <div class="kpi-glass-card tilt-card">
-                        <div class="kpi-header">
-                            <span class="kpi-title">Epistemic Disagreement</span>
-                            <svg class="kpi-icon" style="stroke: var(--accent-purple);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1"></path><path d="M18 8h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"></path><circle cx="8" cy="12" r="2"></circle></svg>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Epistemic Variance</span>
+                            <svg class="metric-icon" style="stroke: var(--accent-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle></svg>
                         </div>
-                        <div class="kpi-number" id="statVar">--</div>
-                        <div class="kpi-footer">
-                            <span>&sigma;&sup2; multi-model divergence</span>
-                        </div>
+                        <div class="metric-number" id="statVar">--</div>
+                        <div class="metric-caption">&sigma;&sup2; multi-model divergence</div>
                     </div>
                 </div>
 
-                <!-- Ground Truth Evaluation Banner -->
-                <div id="evalBanner" class="eval-status-ribbon">
-                    <div class="eval-metric-node">
+                <!-- Ground Truth Evaluation Ribbon -->
+                <div id="evalBanner" class="eval-ribbon">
+                    <div class="eval-stat-item">
                         <span>Validation Flood IoU:</span>
                         <strong id="valIoU">--</strong>
                     </div>
-                    <div class="eval-metric-node">
+                    <div class="eval-stat-item">
                         <span>F1-Score:</span>
                         <strong id="valF1">--</strong>
                     </div>
-                    <div class="eval-metric-node">
+                    <div class="eval-stat-item">
                         <span>Pixel Accuracy:</span>
                         <strong id="valAcc">--</strong>
                     </div>
-                    <div class="eval-metric-node">
+                    <div class="eval-stat-item">
                         <span>Recall (Sensitivity):</span>
                         <strong id="valRecall">--</strong>
                     </div>
                 </div>
 
-                <!-- 6 Visualizer Panels Grid -->
-                <div class="panels-hex-grid">
-                    <!-- (a) Dual-Pol SAR Composite -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(a) Dual-Pol SAR Composite', document.getElementById('imgSar').src, 'Sentinel-1 C-Band False-Color Backscatter: Red=VV, Green=VH, Blue=VV/VH Ratio')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path></svg>
-                                (a) Dual-Pol SAR Composite
-                            </span>
-                            <span class="panel-badge" style="background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3);">VV / VH / RATIO</span>
+                <!-- 6 Multi-Spectral Studio Panels Grid -->
+                <div class="studio-panels-grid">
+                    <!-- Panel A: SAR Composite -->
+                    <div class="panel-box" onclick="openLightbox('(a) Dual-Pol SAR Composite', document.getElementById('imgSar').src, 'Sentinel-1 C-Band False-Color Backscatter: Red=VV, Green=VH, Blue=Ratio')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(a) Dual-Pol SAR Composite</span>
+                            <span class="panel-pill">VV / VH / RATIO</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgSar" src="" alt="SAR Composite">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- (b) Predicted Flood Mask -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(b) Consensus Flood Inundation Mask', document.getElementById('imgFlood').src, 'Neural Segmentation: Bright Cyan denotes flooded surface terrain')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-                                (b) Predicted Flood Mask
-                            </span>
-                            <span id="maskHeaderTau" class="panel-badge" style="background: rgba(2, 132, 199, 0.2); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.4);">&tau; = 0.450</span>
+                    <!-- Panel B: Predicted Flood Mask -->
+                    <div class="panel-box" onclick="openLightbox('(b) Neural Consensus Flood Mask', document.getElementById('imgFlood').src, 'Deep Ensemble Consensus: Cyan denotes delineated inundation')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(b) Predicted Flood Mask</span>
+                            <span id="maskHeaderTau" class="panel-pill" style="color: var(--accent-blue);">&tau; = 0.450</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgFlood" src="" alt="Predicted Flood">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- (c) Ground Truth Mask -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(c) Ground Truth Mask', document.getElementById('imgGt').src, 'Expert Analyst Verification Mask: Green=Permanent/Inundated Water')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                (c) Ground Truth Mask
-                            </span>
-                            <span id="gtHeaderLabel" class="panel-badge" style="background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.3);">MANUAL REFERENCE</span>
+                    <!-- Panel C: Ground Truth Mask -->
+                    <div class="panel-box" onclick="openLightbox('(c) Ground Truth Mask', document.getElementById('imgGt').src, 'Analyst Verification Mask: Green=Permanent/Flood Water')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(c) Ground Truth Mask</span>
+                            <span id="gtHeaderLabel" class="panel-pill" style="color: var(--accent-mint);">MANUAL REFERENCE</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgGt" src="" alt="Ground Truth">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- (d) Predictive Shannon Entropy -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(d) Predictive Shannon Entropy', document.getElementById('imgEntropy').src, 'Information Entropy: Bright yellow/red marks boundary blur and speckle ambiguity')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                                (d) Predictive Shannon Entropy
-                            </span>
-                            <span class="panel-badge" style="background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3);">H(p) [0 - 1 BIT]</span>
+                    <!-- Panel D: Predictive Shannon Entropy -->
+                    <div class="panel-box" onclick="openLightbox('(d) Predictive Shannon Entropy', document.getElementById('imgEntropy').src, 'Information Theory Entropy H(p): High values denote boundary ambiguities')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(d) Predictive Shannon Entropy</span>
+                            <span class="panel-pill" style="color: var(--accent-amber);">H(p) [0 - 1 BIT]</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgEntropy" src="" alt="Shannon Entropy">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- (e) Epistemic Variance -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(e) Epistemic Model Variance', document.getElementById('imgVar').src, 'Ensemble Disagreement Variance: Identifies where independent model seeds diverge')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                (e) Epistemic Model Variance
-                            </span>
-                            <span class="panel-badge" style="background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.3);">&sigma;&sup2; DISAGREEMENT</span>
+                    <!-- Panel E: Epistemic Variance -->
+                    <div class="panel-box" onclick="openLightbox('(e) Epistemic Model Variance', document.getElementById('imgVar').src, 'Ensemble Disagreement Variance: Divergence between independent model seeds')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(e) Epistemic Model Variance</span>
+                            <span class="panel-pill" style="color: var(--accent-blue);">&sigma;&sup2; DISAGREEMENT</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgVar" src="" alt="Epistemic Variance">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- (f) Emergency Triage Alert -->
-                    <div class="visual-panel-card tilt-card" onclick="openLightbox('(f) Emergency Triage Alert', document.getElementById('imgTriage').src, 'Automated First-Responder Alert: Bright Red marks top-10% highest ambiguity for drone dispatch')">
-                        <div class="panel-top-bar">
-                            <span class="panel-name">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-rose)" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path></svg>
-                                (f) Emergency Triage Alert
-                            </span>
-                            <span class="panel-badge" style="background: rgba(244, 63, 94, 0.18); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4);">RESCUE ALERT</span>
+                    <!-- Panel F: Emergency Triage Alert -->
+                    <div class="panel-box" onclick="openLightbox('(f) Emergency Triage Alert', document.getElementById('imgTriage').src, 'Automated Rescue Triage: Red flags top-10% highest uncertainty zones')">
+                        <div class="panel-bar">
+                            <span class="panel-title-text">(f) Emergency Triage Alert</span>
+                            <span class="panel-pill" style="color: var(--accent-danger);">RESCUE ALERT</span>
                         </div>
-                        <div class="panel-frame">
-                            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
-                            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                        <div class="panel-image-wrap">
                             <img id="imgTriage" src="" alt="Triage Alert">
-                            <div class="frame-inspect-overlay">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                                <span>Click to Inspect High-Res</span>
+                            <div class="panel-hover-scrim">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Inspect Fullscreen</span>
                             </div>
                         </div>
                     </div>
@@ -1821,180 +1638,142 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             </section>
         </main>
 
-        <!-- Pipeline Architecture Section -->
-        <section class="pipeline-section" id="pipeline">
-            <div class="section-header">
-                <div class="section-tag">Option C Two-Tier Benchmark Architecture</div>
-                <h2 class="section-title">End-to-End Scientific Processing Pipeline</h2>
+        <!-- Engineering Architecture Section -->
+        <section class="architecture-section" id="architecture">
+            <div class="arch-header">
+                <div class="arch-tag">Option C Two-Tier Benchmark Architecture</div>
+                <h2 class="arch-title">Scientific Processing Pipeline</h2>
             </div>
-            <div class="pipeline-cards-row">
-                <div class="pipeline-step-card tilt-card">
-                    <span class="step-num">STAGE 01</span>
-                    <h4 class="step-name">Orbital SAR Acquisition</h4>
-                    <p class="step-desc">Dual-polarization Sentinel-1 C-band (5.405 GHz) radar backscatter ingestion. Dynamic range clamping to [-35 dB, 0 dB] and canonical normalization.</p>
+            <div class="arch-cards-row">
+                <div class="arch-card">
+                    <span class="arch-step-num">STAGE 01</span>
+                    <h4 class="arch-step-name">Orbital SAR Calibration</h4>
+                    <p class="arch-step-desc">Sentinel-1 C-band (5.405 GHz) microwave backscatter ingestion. Dynamic range clamping to [-35 dB, 0 dB] and canonical Tier 1 normalization.</p>
                 </div>
-                <div class="pipeline-step-card tilt-card">
-                    <span class="step-num">STAGE 02</span>
-                    <h4 class="step-name">Dual-Stream U-Net</h4>
-                    <p class="step-desc">110-tensor convolutional backbone processing VV and VH bands with skip connections, batch normalization, and spatial resolution preservation.</p>
+                <div class="arch-card">
+                    <span class="arch-step-num">STAGE 02</span>
+                    <h4 class="arch-step-name">Dual-Stream U-Net</h4>
+                    <p class="arch-step-desc">110-tensor convolutional backbone processing VV and VH polarizations with spatial resolution preservation and skip connections.</p>
                 </div>
-                <div class="pipeline-step-card tilt-card">
-                    <span class="step-num">STAGE 03</span>
-                    <h4 class="step-name">Deep Ensemble Consensus</h4>
-                    <p class="step-desc">Tri-seed neural ensemble computing consensus probability and decomposing uncertainty into Shannon entropy and epistemic variance.</p>
+                <div class="arch-card">
+                    <span class="arch-step-num">STAGE 03</span>
+                    <h4 class="arch-step-name">Deep Ensemble Consensus</h4>
+                    <p class="arch-step-desc">Tri-seed neural ensemble computing consensus probability and decomposing uncertainty into Shannon entropy and epistemic variance.</p>
                 </div>
-                <div class="pipeline-step-card tilt-card">
-                    <span class="step-num">STAGE 04</span>
-                    <h4 class="step-name">Emergency Triage Alert</h4>
-                    <p class="step-desc">Automated percentile filtering flags top-10% ambiguity regions for targeted UAV aerial reconnaissance and rescue dispatch validation.</p>
+                <div class="arch-card">
+                    <span class="arch-step-num">STAGE 04</span>
+                    <h4 class="arch-step-name">Emergency Triage Alert</h4>
+                    <p class="arch-step-desc">Automated percentile filtering flags top-10% ambiguity regions for targeted UAV aerial reconnaissance and human validation.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Lightbox Modal -->
-        <div id="lightboxModal" class="lightbox-overlay" onclick="closeLightbox()">
-            <div class="lightbox-modal" onclick="event.stopPropagation()">
-                <div class="lightbox-header">
-                    <div class="lightbox-title-block">
+        <!-- Fullscreen Inspection Modal -->
+        <div id="lightboxModal" class="lightbox-backdrop" onclick="closeLightbox()">
+            <div class="lightbox-window" onclick="event.stopPropagation()">
+                <div class="lightbox-top">
+                    <div class="lightbox-headline">
                         <h3 id="lightboxTitle">Layer Inspection</h3>
                         <p id="lightboxSubtitle">High-Resolution Radar Product</p>
                     </div>
                     <button class="lightbox-close-btn" onclick="closeLightbox()">&times;</button>
                 </div>
-                <div class="lightbox-body">
-                    <img id="lightboxImg" src="" alt="High-Res Inspection">
+                <div class="lightbox-canvas">
+                    <img id="lightboxImg" src="" alt="High-Resolution Inspection">
                 </div>
-                <div class="lightbox-footer">
-                    <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim);">RESOLUTION: 512 &times; 512 &bull; 10m GSD</span>
-                    <button onclick="downloadActiveImage()" class="nav-btn-highlight" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <div class="lightbox-bottom-bar">
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">RESOLUTION: 512 &times; 512 &bull; 10m GSD</span>
+                    <button onclick="downloadActiveImage()" class="nav-btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.72rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         <span>Download PNG</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Cinematic Footer -->
-        <footer class="cinematic-footer">
-            <div class="footer-telemetry">
+        <!-- Studio Footer -->
+        <footer class="studio-footer">
+            <div class="footer-specs">
                 <span>SYSTEM: SENTINEL-1 INFERENCE PIPELINE</span>
-                <span>LATENCY: &lt; 3.2s</span>
                 <span>AUROC: 0.8520</span>
                 <span>ECE: 0.0094</span>
+                <span>LATENCY: &lt; 3.2s</span>
             </div>
             <p>Designed for High-Reliability Remote Sensing Inundation Intelligence &bull; Authors: Tushar Sati, Arpit &bull; Mentor: Ms. Isha Chopra</p>
         </footer>
     </div>
 
-    <!-- Interactive Script -->
+    <!-- Interactive Script & 3D Waveform WebGL -->
     <script>
         let availableScenes = [];
-        let currentMode = 'preset'; // 'preset' or 'upload'
+        let currentMode = 'preset';
         let customFileB64 = null;
         let customFileName = '';
+        let presetCacheData = null;
 
-        // 1. Initialize Three.js 3D Background & Holographic Earth/Radar Orb
-        function initThreeScene() {
+        // 1. Interactive 3D Radar Waveform WebGL (Three.js)
+        function initRadarWaveformScene() {
             const canvas = document.getElementById('webgl-canvas');
             if (!canvas || typeof THREE === 'undefined') return;
 
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 24;
+            const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 18, 30);
+            camera.lookAt(0, 0, 0);
 
             const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-            // Starfield Particle Matrix (Cosmic Depth)
-            const particleCount = 900;
-            const geom = new THREE.BufferGeometry();
-            const positions = new Float32Array(particleCount * 3);
-            const colors = new Float32Array(particleCount * 3);
+            // Create Undulating Radar Elevation Waveform Plane
+            const planeWidth = 70;
+            const planeDepth = 55;
+            const segmentsX = 45;
+            const segmentsY = 35;
+            const planeGeom = new THREE.PlaneGeometry(planeWidth, planeDepth, segmentsX, segmentsY);
+            planeGeom.rotateX(-Math.PI / 2.3);
 
-            for (let i = 0; i < particleCount * 3; i += 3) {
-                positions[i] = (Math.random() - 0.5) * 85;
-                positions[i + 1] = (Math.random() - 0.5) * 85;
-                positions[i + 2] = (Math.random() - 0.5) * 60;
-
-                colors[i] = 0.2 + Math.random() * 0.25;
-                colors[i + 1] = 0.65 + Math.random() * 0.35;
-                colors[i + 2] = 0.95;
-            }
-
-            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-            const pMaterial = new THREE.PointsMaterial({
-                size: 0.13,
-                vertexColors: true,
-                transparent: true,
-                opacity: 0.65
-            });
-
-            const particles = new THREE.Points(geom, pMaterial);
-            scene.add(particles);
-
-            // Holographic Rotating Wireframe Globe (Earth)
-            const globeRadius = 6.8;
-            const globeGeom = new THREE.SphereGeometry(globeRadius, 32, 32);
-            const wireMat = new THREE.MeshBasicMaterial({
-                color: 0x0284c7,
+            const planeMat = new THREE.MeshBasicMaterial({
+                color: 0x222222,
                 wireframe: true,
                 transparent: true,
-                opacity: 0.16
+                opacity: 0.35
             });
-            const globe = new THREE.Mesh(globeGeom, wireMat);
-            globe.position.set(15, 2.5, -4);
-            scene.add(globe);
 
-            // Glowing Inner Core
-            const coreGeom = new THREE.SphereGeometry(globeRadius * 0.98, 20, 20);
-            const coreMat = new THREE.MeshBasicMaterial({
-                color: 0x0369a1,
+            const terrain = new THREE.Mesh(planeGeom, planeMat);
+            terrain.position.set(0, -6, 0);
+            scene.add(terrain);
+
+            // Subtle Horizon Grid Dust Particles
+            const count = 350;
+            const pGeom = new THREE.BufferGeometry();
+            const pPos = new Float32Array(count * 3);
+
+            for (let i = 0; i < count * 3; i += 3) {
+                pPos[i] = (Math.random() - 0.5) * 60;
+                pPos[i + 1] = (Math.random() - 0.2) * 20;
+                pPos[i + 2] = (Math.random() - 0.5) * 45;
+            }
+
+            pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            const pMat = new THREE.PointsMaterial({
+                color: 0x888888,
+                size: 0.12,
                 transparent: true,
-                opacity: 0.08
+                opacity: 0.45
             });
-            const core = new THREE.Mesh(coreGeom, coreMat);
-            globe.add(core);
+            const particles = new THREE.Points(pGeom, pMat);
+            scene.add(particles);
 
-            // Sentinel-1 Orbit Ring
-            const orbitGeom = new THREE.RingGeometry(globeRadius * 1.48, globeRadius * 1.51, 64);
-            const orbitMat = new THREE.MeshBasicMaterial({
-                color: 0x38bdf8,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.32
-            });
-            const orbit = new THREE.Mesh(orbitGeom, orbitMat);
-            orbit.rotation.x = Math.PI / 2.8;
-            globe.add(orbit);
-
-            // Sentinel-1 Satellite Model
-            const satGroup = new THREE.Group();
-            const bodyGeom = new THREE.BoxGeometry(0.4, 0.22, 0.22);
-            const bodyMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
-            const body = new THREE.Mesh(bodyGeom, bodyMat);
-            satGroup.add(body);
-
-            // Solar Panels
-            const panelGeom = new THREE.BoxGeometry(0.8, 0.02, 0.25);
-            const panelMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
-            const panel = new THREE.Mesh(panelGeom, panelMat);
-            satGroup.add(panel);
-
-            satGroup.position.set(globeRadius * 1.49, 0, 0);
-            orbit.add(satGroup);
-
-            // Mouse Interaction Parallax
+            // Mouse parallax
             let mouseX = 0;
             let mouseY = 0;
             let targetX = 0;
             let targetY = 0;
 
             window.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX - window.innerWidth / 2) * 0.0004;
-                mouseY = (e.clientY - window.innerHeight / 2) * 0.0004;
+                mouseX = (e.clientX - window.innerWidth / 2) * 0.0003;
+                mouseY = (e.clientY - window.innerHeight / 2) * 0.0003;
             });
 
             window.addEventListener('resize', () => {
@@ -2003,51 +1782,41 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                 renderer.setSize(window.innerWidth, window.innerHeight);
             });
 
-            // Animation Loop
+            // Animate organic wave topography
             let clock = new THREE.Clock();
+            const posAttr = planeGeom.attributes.position;
+            const originalY = new Float32Array(posAttr.count);
+            for (let i = 0; i < posAttr.count; i++) {
+                originalY[i] = posAttr.getY(i);
+            }
+
             function animate() {
                 requestAnimationFrame(animate);
-                const delta = clock.getDelta();
+                const t = clock.getElapsedTime() * 0.6;
 
                 targetX += (mouseX - targetX) * 0.05;
                 targetY += (mouseY - targetY) * 0.05;
 
-                camera.position.x = targetX * 10;
-                camera.position.y = -targetY * 10;
+                camera.position.x = targetX * 12;
+                camera.position.y = 18 - targetY * 8;
                 camera.lookAt(0, 0, 0);
 
-                particles.rotation.y += 0.0004;
-                globe.rotation.y += 0.0018;
-                orbit.rotation.z += 0.007;
+                // Organic radar wave motion
+                for (let i = 0; i < posAttr.count; i++) {
+                    const u = posAttr.getX(i) * 0.15;
+                    const v = posAttr.getZ(i) * 0.15;
+                    const wave = Math.sin(u + t) * Math.cos(v + t * 0.8) * 1.8;
+                    posAttr.setY(i, originalY[i] + wave);
+                }
+                posAttr.needsUpdate = true;
 
+                particles.rotation.y += 0.0003;
                 renderer.render(scene, camera);
             }
             animate();
         }
 
-        // 2. 3D Tilt Micro-Interaction for Cards
-        function init3DTilt() {
-            const cards = document.querySelectorAll('.tilt-card');
-            cards.forEach(card => {
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const centerX = rect.width / 2;
-                    const centerY = rect.height / 2;
-                    const rotateX = ((y - centerY) / centerY) * -5;
-                    const rotateY = ((x - centerX) / centerX) * 5;
-
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-                });
-            });
-        }
-
-        // 3. Lightbox Functions
+        // 2. Lightbox Modal
         function openLightbox(title, imgSrc, subtitle) {
             if (!imgSrc || imgSrc === window.location.href) return;
             document.getElementById('lightboxTitle').innerText = title;
@@ -2071,7 +1840,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             document.body.removeChild(a);
         }
 
-        // 4. Ingestion Mode Switcher
+        // 3. Segmented Mode Switcher
         function switchMode(mode) {
             currentMode = mode;
             if (mode === 'preset') {
@@ -2087,7 +1856,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             }
         }
 
-        // 5. File Selection & Drag-and-Drop
+        // 4. File Drop & Selection
         function handleFileSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2128,7 +1897,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             }
         }
 
-        // Sliders Real-Time Output
+        // Sliders Output
         document.getElementById('thresholdRange').addEventListener('input', (e) => {
             document.getElementById('thresholdVal').innerText = `τ = ${parseFloat(e.target.value).toFixed(3)}`;
         });
@@ -2137,17 +1906,15 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             document.getElementById('triageVal').innerText = `Top ${pct}% Risk`;
         });
 
-        let presetCacheData = null;
-
-        // 6. Engine Execution (/api/predict with Vercel Cloud Fallback)
+        // 5. Engine Execution (/api/predict + Vercel Fallback)
         async function runAnalysis() {
             const btn = document.getElementById('runBtn');
             btn.disabled = true;
             btn.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon">
                     <circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>
                 </svg>
-                <span>Segmenting SAR Backscatter...</span>
+                <span>Segmenting SAR Raster...</span>
             `;
 
             const modelType = document.querySelector('input[name="modelType"]:checked').value;
@@ -2195,10 +1962,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                         data = await res.json();
                     }
                 } catch(apiErr) {
-                    // API not available, will use presetCacheData below
+                    // API not running, use cloud presetCacheData
                 }
 
-                // If running on Vercel static cloud demo without local python server
                 if (!data && currentMode === 'preset' && presetCacheData) {
                     const sceneKey = scene.id || Object.keys(presetCacheData)[sceneIdx] || Object.keys(presetCacheData)[0];
                     data = presetCacheData[sceneKey];
@@ -2206,7 +1972,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
                 if (!data) {
                     if (currentMode === 'upload') {
-                        alert('Cloud Demo Notice: You are viewing the live Vercel cloud demo. To run live PyTorch deep ensemble inference on custom Sentinel-1 rasters, clone the repository from GitHub and run "python run_dashboard.py" locally!');
+                        alert('Cloud Demo Notice: You are viewing the live Vercel cloud demo. To run live deep learning inference on custom uploaded rasters with the 4 PyTorch checkpoints, clone the repository from GitHub and run "python run_dashboard.py" locally!');
                     } else {
                         alert('Unable to load scene data. Please ensure local server is running or preset cache is accessible.');
                     }
@@ -2222,7 +1988,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                 document.getElementById('statVar').innerText = data.max_epistemic_var;
                 document.getElementById('maskHeaderTau').innerText = `τ = ${threshold.toFixed(3)}`;
 
-                // Update Visualizer Images
+                // Update Images
                 document.getElementById('imgSar').src = 'data:image/png;base64,' + data.images.sar_composite;
                 document.getElementById('imgFlood').src = 'data:image/png;base64,' + data.images.flood_mask;
                 document.getElementById('imgEntropy').src = 'data:image/png;base64,' + data.images.shannon_entropy;
@@ -2254,15 +2020,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         function resetBtn(btn) {
             btn.disabled = false;
             btn.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 <span>Run Flood Segmentation</span>
             `;
         }
 
-        // 7. Initialize Dashboard on Load
+        // 6. Initialize on Load
         async function initDashboard() {
-            initThreeScene();
-            init3DTilt();
+            initRadarWaveformScene();
 
             let liveOk = false;
             try {
@@ -2275,7 +2040,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
                 liveOk = false;
             }
 
-            // Fallback for Vercel cloud deployment
             if (!liveOk || !availableScenes.length) {
                 try {
                     const cacheRes = await fetch('dashboard_preset_cache.json');
@@ -2300,7 +2064,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             updateSceneDesc();
             sel.addEventListener('change', updateSceneDesc);
 
-            // Auto run initial inference
+            // Auto run first scene
             runAnalysis();
         }
 
@@ -2318,7 +2082,7 @@ def main():
     print(f"  SAR Flood Inundation & Uncertainty Web Dashboard is LIVE!     ")
     print(f"  URL: http://localhost:{port}                                  ")
     print(f"  Modes: Pre-loaded Benchmark Chips & Custom SAR Upload (.tif)  ")
-    print(f"  3D Engine: Cinematic Three.js WebGL & Holographic HUD Layout  ")
+    print(f"  Architecture: Studio-Grade 3D WebGL Earth Observation Console ")
     print(f"=================================================================")
     httpd.serve_forever()
 
