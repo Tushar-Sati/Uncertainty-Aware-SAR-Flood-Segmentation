@@ -108,6 +108,20 @@ def get_available_scenes():
                 "label_path": str(lbl_file.relative_to(REPO_ROOT)) if lbl_file.exists() else None
             })
 
+    # Nepal 2024 Flood Event Samples
+    nepal_dir = sample_dir / "nepal_flood_2024"
+    if nepal_dir.exists():
+        for f in sorted(nepal_dir.glob("*_S1.tif")):
+            chip_id = f.stem.replace("_S1", "")
+            desc = "Koshi River Basin & Floodplains (59.5% Inundation)" if "Koshi" in chip_id else ("Bagmati River & Kathmandu Valley (31.7% Inundation)" if "Kathmandu" in chip_id else "Rautahat Terai Saturated Paddy Fields (46.8% Inundation)")
+            scenes.append({
+                "id": chip_id,
+                "name": f"Nepal Flood 2024: {chip_id.replace('_', ' ')}",
+                "description": desc,
+                "image_path": str(f.relative_to(REPO_ROOT)),
+                "label_path": None
+            })
+
     return scenes
 
 
