@@ -59,19 +59,66 @@
             line-height: 1.5;
         }
 
-        /* 3D WebGL Background Canvas */
+        /* Image-Based 3D Object Background Stage (GetLayers Studio Aesthetic) */
+        .bg-3d-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            perspective: 1400px;
+            background: #060606;
+        }
+
+        .bg-3d-glow {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            width: 78vw;
+            height: 78vh;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at 54% 48%, rgba(0, 240, 255, 0.10) 0%, rgba(0, 140, 200, 0.04) 38%, transparent 72%);
+            filter: blur(40px);
+            will-change: transform;
+        }
+
+        .bg-3d-object-wrap {
+            position: absolute;
+            inset: -4%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .bg-3d-object-img {
+            width: min(115vw, 1520px);
+            height: auto;
+            max-height: 105vh;
+            object-fit: cover;
+            object-position: center 42%;
+            opacity: 0.72;
+            filter: contrast(1.08) saturate(1.12);
+            mix-blend-mode: screen;
+            mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, black 42%, transparent 94%);
+            -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, black 42%, transparent 94%);
+            user-select: none;
+        }
+
+        /* 3D WebGL Depth Particles Canvas */
         #webgl-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 0;
+            z-index: 1;
             pointer-events: none;
-            opacity: 0.65;
+            opacity: 0.55;
         }
 
-        /* Soft Ambient Vignette */
+        /* Soft Ambient Vignette & Readability Scrim */
         .ambient-vignette {
             position: fixed;
             top: 0;
@@ -80,7 +127,9 @@
             height: 100vh;
             z-index: 1;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 20%, transparent 20%, rgba(6, 6, 6, 0.75) 85%);
+            background:
+                radial-gradient(circle at 50% 24%, transparent 18%, rgba(6, 6, 6, 0.68) 82%),
+                linear-gradient(to bottom, rgba(6, 6, 6, 0.25) 0%, rgba(6, 6, 6, 0.08) 35%, rgba(6, 6, 6, 0.58) 78%, rgba(6, 6, 6, 0.88) 100%);
         }
 
         .content-layer {
@@ -1045,7 +1094,15 @@
     <!-- Studio Toast Notifications -->
     <div id="toastContainer" class="toast-container"></div>
 
-    <!-- 3D Radar Waveform WebGL Canvas -->
+    <!-- Image-Based 3D SAR Object Background Stage -->
+    <div class="bg-3d-stage" aria-hidden="true">
+        <div class="bg-3d-glow" id="bg3dGlow"></div>
+        <div class="bg-3d-object-wrap" id="bg3dObject">
+            <img src="assets/sar-3d-backdrop.jpg" alt="" class="bg-3d-object-img" decoding="async">
+        </div>
+    </div>
+
+    <!-- 3D Depth Particles WebGL Canvas -->
     <canvas id="webgl-canvas"></canvas>
     <div class="ambient-vignette"></div>
 
@@ -1577,107 +1634,97 @@
         // Preload immediately
         loadPresetCache();
 
-        // 1. Interactive 3D Radar Waveform WebGL (Three.js)
+        // 1. Interactive Image-Based 3D Object + Depth Particles (Three.js)
         function initRadarWaveformScene() {
+            const bgObj = document.getElementById('bg3dObject');
+            const bgGlow = document.getElementById('bg3dGlow');
             const canvas = document.getElementById('webgl-canvas');
-            if (!canvas || typeof THREE === 'undefined') return;
 
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 18, 30);
-            camera.lookAt(0, 0, 0);
-
-            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-            // Create Undulating Radar Elevation Waveform Plane
-            const planeWidth = 70;
-            const planeDepth = 55;
-            const segmentsX = 45;
-            const segmentsY = 35;
-            const planeGeom = new THREE.PlaneGeometry(planeWidth, planeDepth, segmentsX, segmentsY);
-            planeGeom.rotateX(-Math.PI / 2.3);
-
-            const planeMat = new THREE.MeshBasicMaterial({
-                color: 0x222222,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.35
-            });
-
-            const terrain = new THREE.Mesh(planeGeom, planeMat);
-            terrain.position.set(0, -6, 0);
-            scene.add(terrain);
-
-            // Subtle Horizon Grid Dust Particles
-            const count = 350;
-            const pGeom = new THREE.BufferGeometry();
-            const pPos = new Float32Array(count * 3);
-
-            for (let i = 0; i < count * 3; i += 3) {
-                pPos[i] = (Math.random() - 0.5) * 60;
-                pPos[i + 1] = (Math.random() - 0.2) * 20;
-                pPos[i + 2] = (Math.random() - 0.5) * 45;
-            }
-
-            pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-            const pMat = new THREE.PointsMaterial({
-                color: 0x888888,
-                size: 0.12,
-                transparent: true,
-                opacity: 0.45
-            });
-            const particles = new THREE.Points(pGeom, pMat);
-            scene.add(particles);
-
-            // Mouse parallax
             let mouseX = 0;
             let mouseY = 0;
             let targetX = 0;
             let targetY = 0;
+            let scrollRatio = 0;
 
             window.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX - window.innerWidth / 2) * 0.0003;
-                mouseY = (e.clientY - window.innerHeight / 2) * 0.0003;
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
             });
 
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
+            window.addEventListener('scroll', () => {
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                scrollRatio = Math.min(1, window.scrollY / maxScroll);
+            }, { passive: true });
 
-            // Animate organic wave topography
-            let clock = new THREE.Clock();
-            const posAttr = planeGeom.attributes.position;
-            const originalY = new Float32Array(posAttr.count);
-            for (let i = 0; i < posAttr.count; i++) {
-                originalY[i] = posAttr.getY(i);
-            }
-
-            function animate() {
-                requestAnimationFrame(animate);
-                const t = clock.getElapsedTime() * 0.6;
-
-                targetX += (mouseX - targetX) * 0.05;
-                targetY += (mouseY - targetY) * 0.05;
-
-                camera.position.x = targetX * 12;
-                camera.position.y = 18 - targetY * 8;
+            // Optional Three.js depth dust particles layered over the 3D object
+            let renderer = null, scene = null, camera = null, particles = null;
+            if (canvas && typeof THREE !== 'undefined') {
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(0, 6, 30);
                 camera.lookAt(0, 0, 0);
 
-                // Organic radar wave motion
-                for (let i = 0; i < posAttr.count; i++) {
-                    const u = posAttr.getX(i) * 0.15;
-                    const v = posAttr.getZ(i) * 0.15;
-                    const wave = Math.sin(u + t) * Math.cos(v + t * 0.8) * 1.8;
-                    posAttr.setY(i, originalY[i] + wave);
-                }
-                posAttr.needsUpdate = true;
+                renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-                particles.rotation.y += 0.0003;
-                renderer.render(scene, camera);
+                const count = 260;
+                const pGeom = new THREE.BufferGeometry();
+                const pPos = new Float32Array(count * 3);
+                for (let i = 0; i < count * 3; i += 3) {
+                    pPos[i] = (Math.random() - 0.5) * 56;
+                    pPos[i + 1] = (Math.random() - 0.3) * 26;
+                    pPos[i + 2] = (Math.random() - 0.5) * 36;
+                }
+                pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+                const pMat = new THREE.PointsMaterial({
+                    color: 0x00F0FF,
+                    size: 0.11,
+                    transparent: true,
+                    opacity: 0.35
+                });
+                particles = new THREE.Points(pGeom, pMat);
+                scene.add(particles);
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+
+            const startTime = performance.now();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = (performance.now() - startTime) * 0.001;
+
+                targetX += (mouseX - targetX) * 0.055;
+                targetY += (mouseY - targetY) * 0.055;
+
+                // Subtle 3D tilt, float & scroll depth on the studio 3D object
+                if (bgObj) {
+                    const floatY = Math.sin(t * 0.75) * 8;
+                    const rotY = targetX * 6.5;
+                    const rotX = -targetY * 5.0 + scrollRatio * 4.5;
+                    const transX = -targetX * 18;
+                    const transY = floatY - targetY * 12 - scrollRatio * 42;
+                    const scale = 1.03 - scrollRatio * 0.05;
+                    bgObj.style.transform = `translate3d(${transX.toFixed(2)}px, ${transY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+                }
+
+                if (bgGlow) {
+                    const glowX = -50 + targetX * 4;
+                    const glowY = targetY * 18 - scrollRatio * 35;
+                    bgGlow.style.transform = `translate3d(${glowX.toFixed(2)}%, ${glowY.toFixed(2)}px, 0)`;
+                }
+
+                if (renderer && scene && camera && particles) {
+                    camera.position.x = targetX * 3.5;
+                    camera.position.y = 6 - targetY * 2.2;
+                    camera.lookAt(0, 0, 0);
+                    particles.rotation.y += 0.00035;
+                    renderer.render(scene, camera);
+                }
             }
             animate();
         }
